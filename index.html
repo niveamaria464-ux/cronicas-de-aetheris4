@@ -1,0 +1,229 @@
+<!-- ... existing code ... -->
+    const QUEST_POOL = [
+      { id: 'q_herbs', title: 'Colher 3 Flores de Cecília', targetType: 'herb', target: 3, rewardGold: 45, rewardXp: 35, rewardRep: 15, nextId: 'q_wood' },
+      { id: 'q_wood', title: 'Coletar 3 Madeiras de Pinho', targetType: 'wood', target: 3, rewardGold: 55, rewardXp: 45, rewardRep: 20, nextId: null },
+      { id: 'q_crystal', title: 'Extrair 2 Cristais Elementais', targetType: 'crystal', target: 2, rewardGold: 65, rewardXp: 50, rewardRep: 20, nextId: 'q_boss' },
+      { id: 'q_slime', title: 'Purificar 3 Criaturas no Domínio', targetType: 'kill', target: 3, rewardGold: 85, rewardXp: 65, rewardRep: 25, nextId: 'q_boss' },
+      { id: 'q_boss', title: 'Derrotar o Colosso das Ruínas', targetType: 'boss', target: 1, rewardGold: 180, rewardXp: 130, rewardRep: 50, nextId: null }
+    ];
+<!-- ... existing code ... -->
+      peers: [],
+      animals: [],
+      remotePlayers: {},
+      peerId: 'p_' + Math.random().toString(36).slice(2, 9),
+<!-- ... existing code ... -->
+    const TOWN_NPCS = [
+      { id: 'blacksmith', name: 'Ferreiro Wagner', icon: '⚒️', x: 320, y: 315, color: '#fb7185', hair: '#334155', outfit: '#9f1239' },
+      { id: 'alchemist', name: 'Alquimista Sucrose', icon: '🧪', x: 960, y: 315, color: '#34d399', hair: '#6ee7b7', outfit: '#065f46' },
+      { id: 'market', name: 'Feirinha de Mond-Aether', icon: '🧺', x: 465, y: 475, color: '#f59e0b', hair: '#92400e', outfit: '#78350f' },
+      { id: 'board', name: 'Guilda de Aventureiros', icon: '✦', x: 640, y: 245, color: '#fde047', hair: '#b91c1c', outfit: '#1e293b' },
+      { id: 'inn', name: 'Estátua dos Sete', icon: '🗽', x: 640, y: 585, color: '#38bdf8', hair: '#f8fafc', outfit: '#0284c7' }
+    ];
+<!-- ... existing code ... -->
+    function initPeers() {
+      state.peers = [
+        { name: 'Lumine', cls: 'Arcanista', x: 520, y: 375, tx: 520, ty: 375, wait: 2, bubble: 'Ad astra abyssosque!', bt: 5 },
+        { name: 'Diluc', cls: 'Guerreiro', x: 765, y: 395, tx: 765, ty: 395, wait: 3, bubble: '', bt: 0 },
+        { name: 'Venti', cls: 'Alquimista', x: 870, y: 345, tx: 870, ty: 345, wait: 1.5, bubble: 'Ehe~ ♪', bt: 6 }
+      ];
+      state.animals = [
+        { zone: 'town', kind: '🐈', x: 490, y: 455, vx: 22, vy: 8, timer: 2.5 },
+        { zone: 'town', kind: '🐕', x: 770, y: 460, vx: -18, vy: 10, timer: 3.2 },
+        { zone: 'forest', kind: '🦊', x: 540, y: 430, vx: 32, vy: -12, timer: 2.8 },
+        { zone: 'forest', kind: '🐇', x: 820, y: 380, vx: -28, vy: 16, timer: 2.1 }
+      ];
+      initMultiplayerSync();
+    }
+<!-- ... existing code ... -->
+    function spawnDungeonEnemies() {
+      const kinds = [
+        { kind: 'Slime Anemo', hp: 38, dmg: 9, gold: 14, xp: 18, color: '#34d399', isBoss: false },
+        { kind: 'Guarda das Ruínas', hp: 72, dmg: 16, gold: 28, xp: 34, color: '#f59e0b', isBoss: false },
+        { kind: 'Mago do Abismo', hp: 54, dmg: 14, gold: 24, xp: 28, color: '#a78bfa', isBoss: false }
+      ];
+      state.enemies = [];
+      for (let i = 0; i < 8; i++) {
+        const k = kinds[i % kinds.length];
+        state.enemies.push({
+          ...k,
+          hpMax: k.hp,
+          x: 320 + Math.random() * 640,
+          y: 220 + Math.random() * 380,
+          vx: 0, vy: 0,
+          hitFlash: 0,
+          atkCooldown: 1 + Math.random()
+        });
+      }
+      state.enemies.push({
+        kind: 'Colosso das Ruínas',
+        hp: 210, hpMax: 210, dmg: 22, gold: 95, xp: 110,
+        color: '#fde047', isBoss: true,
+        x: 640, y: 260, vx: 0, vy: 0, hitFlash: 0, atkCooldown: 1.5
+      });
+    }
+<!-- ... existing code ... -->
+      } else if (npc.id === 'market') {
+        openModal(`
+          <h2 class="font-rpg text-xl font-bold text-amber-200 mb-1">🧺 Feirinha de Mond-Aether</h2>
+          <p class="text-xs text-slate-300 mb-4">"Frutas frescas, elixires e suprimentos para longas jornadas!"</p>
+          <div class="space-y-2 text-xs">
+            <button onclick="buyItem('potionHp', 25)" class="btn-rpg w-full py-2 rounded-xl flex justify-between px-4" ${p.gold >= 25 ? '' : 'disabled'}>
+              <span>Poção de Cura (+55 HP)</span><span>-25 🪙</span>
+            </button>
+            <button onclick="buyItem('potionEn', 30)" class="btn-rpg w-full py-2 rounded-xl flex justify-between px-4" ${p.gold >= 30 ? '' : 'disabled'}>
+              <span>Elixir de Vigor (+60 VIG)</span><span>-30 🪙</span>
+            </button>
+            <button onclick="sellItem('wood', 14)" class="btn-rpg w-full py-2 rounded-xl flex justify-between px-4" ${state.inv.wood > 0 ? '' : 'disabled'}>
+              <span>Vender Madeira de Pinho (${state.inv.wood})</span><span>+14 🪙</span>
+            </button>
+          </div>
+        `);
+      } else if (npc.id === 'board') {
+<!-- ... existing code ... -->
+    window.claimQuest = function() {
+      if (!state.quest) return;
+      const finished = state.quest;
+      state.player.gold += finished.rewardGold;
+      state.player.rep += finished.rewardRep;
+      gainXp(finished.rewardXp);
+      AudioSys.play('levelup');
+      if (finished.nextId) {
+        const nextDef = QUEST_POOL.find(q => q.id === finished.nextId);
+        state.quest = nextDef ? { ...nextDef, progress: 0 } : null;
+        toast(`Etapa concluída! Novo contrato: ${nextDef?.title || ''}`, 'text-emerald-200');
+      } else {
+        toast(`Recompensa recebida! +${finished.rewardGold} Ouro`, 'text-emerald-200');
+        state.quest = null;
+      }
+      saveGame(); updateHUD(); closeModal();
+    };
+<!-- ... existing code ... -->
+            if (e.hp <= 0) {
+              state.enemies.splice(i, 1);
+              p.gold += e.gold;
+              gainXp(e.xp);
+              if (e.isBoss) advanceQuest('boss', 1);
+              if (Math.random() < 0.6) {
+                state.inv.essence += 1;
+                addFloatingText(e.x, e.y - 32, '+1 ✨', '#c4b5fd');
+              }
+              addFloatingText(e.x, e.y - 4, `+${e.gold} 🪙`, '#fde047');
+              advanceQuest('kill', 1);
+              updateHUD();
+            }
+<!-- ... existing code ... -->
+      if (state.zone === 'town') {
+        for (const peer of state.peers) {
+          if (peer.bt > 0) { peer.bt -= dt; if (peer.bt <= 0) peer.bubble = ''; }
+          const dx = peer.tx - peer.x, dy = peer.ty - peer.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 6) {
+            peer.wait -= dt;
+            if (peer.wait <= 0) {
+              peer.tx = 280 + Math.random() * 720;
+              peer.ty = 260 + Math.random() * 320;
+              peer.wait = 2 + Math.random() * 4;
+            }
+          } else {
+            peer.x += (dx / dist) * 70 * dt;
+            peer.y += (dy / dist) * 70 * dt;
+          }
+        }
+      }
+
+      // IA leve de inimigos no Domínio (perseguição e toque com recarga)
+      if (state.zone === 'dungeon') {
+        for (const e of state.enemies) {
+          if (e.hitFlash > 0) e.hitFlash = Math.max(0, e.hitFlash - dt);
+          e.x += e.vx * dt; e.y += e.vy * dt;
+          e.vx *= 0.86; e.vy *= 0.86;
+          const dx = p.x - e.x, dy = p.y - e.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 280 && dist > 36) {
+            const spd = e.isBoss ? 52 : 68;
+            e.x += (dx / dist) * spd * dt;
+            e.y += (dy / dist) * spd * dt;
+          }
+          if (e.atkCooldown > 0) e.atkCooldown -= dt;
+          if (dist < 42 && e.atkCooldown <= 0 && p.invuln <= 0) {
+            p.hp = Math.max(0, p.hp - e.dmg);
+            p.invuln = 0.7;
+            e.atkCooldown = 1.6;
+            state.screenShake = 5;
+            AudioSys.play('hit');
+            addFloatingText(p.x, p.y - 26, `-${e.dmg}`, '#fb7185');
+            updateHUD();
+          }
+        }
+      }
+
+      // Animais vivos andando na cidade e no bosque
+      for (const a of state.animals) {
+        if (a.zone !== state.zone) continue;
+        a.x += a.vx * dt; a.y += a.vy * dt;
+        a.timer -= dt;
+        if (a.timer <= 0) {
+          a.vx = (Math.random() - 0.5) * 55;
+          a.vy = (Math.random() - 0.5) * 40;
+          a.timer = 2 + Math.random() * 3;
+        }
+      }
+<!-- ... existing code ... -->
+        // Adventurers' Guild Booth
+        drawMondstadtBuilding(640, 185, 190, 95, '#047857', '#10b981', '✦', 'Guilda de Aventureiros', isNight);
+
+        // Feirinha / Mercado de rua com toldo listrado
+        ctx.save();
+        ctx.translate(465, 455);
+        ctx.fillStyle = 'rgba(15,23,42,0.28)';
+        ctx.beginPath(); ctx.ellipse(0, 22, 54, 10, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#78350f'; ctx.fillRect(-46, -12, 92, 30);
+        ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.moveTo(-54, -12); ctx.lineTo(54, -12); ctx.lineTo(42, -36); ctx.lineTo(-42, -36); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#fef3c7'; for (let sx = -34; sx <= 34; sx += 22) ctx.fillRect(sx - 4, -35, 8, 23);
+        ctx.restore();
+
+        // Statue of the Seven (South Plaza)
+<!-- ... existing code ... -->
+        for (const peer of state.peers) {
+          const moving = Math.hypot(peer.tx - peer.x, peer.ty - peer.y) >= 6;
+          drawAnimeCharacter(peer.x, peer.y, peer.cls, moving ? Date.now() * 0.012 : 0, { x: peer.tx - peer.x, y: 1 });
+          ctx.fillStyle = '#e0f2fe';
+          ctx.font = 'bold 10px Plus Jakarta Sans, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(peer.name, peer.x, peer.y - 32);
+          if (peer.bubble) {
+            ctx.fillStyle = 'rgba(20, 26, 42, 0.9)';
+            ctx.strokeStyle = 'rgba(245, 208, 118, 0.5)';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath(); ctx.roundRect(peer.x - 66, peer.y - 60, 132, 22, 8); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#fef3c7';
+            ctx.font = '10px Plus Jakarta Sans, sans-serif';
+            ctx.fillText(peer.bubble, peer.x, peer.y - 45);
+          }
+        }
+      }
+
+      // Animais vivos na zona atual
+      for (const a of state.animals) {
+        if (a.zone !== state.zone) continue;
+        const hop = Math.abs(Math.sin(Date.now() * 0.008 + a.x * 0.05)) * 3;
+        ctx.font = '20px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(a.kind, a.x, a.y - hop);
+      }
+<!-- ... existing code ... -->
+          // Barra de vida estilizada
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+          const barW = e.isBoss ? 66 : 44;
+          ctx.beginPath(); ctx.roundRect(e.x - barW / 2, e.y - (e.isBoss ? 52 : 38), barW, 6, 3); ctx.fill();
+          ctx.fillStyle = e.isBoss ? '#f59e0b' : '#fb7185';
+          ctx.beginPath(); ctx.roundRect(e.x - barW / 2, e.y - (e.isBoss ? 52 : 38), barW * Math.max(0, e.hp / e.hpMax), 6, 3); ctx.fill();
+          if (e.isBoss) {
+            ctx.fillStyle = '#fde047';
+            ctx.font = 'bold 10px Plus Jakarta Sans, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('BOSS • Colosso das Ruínas', e.x, e.y - 58);
+          }
+        }
+      }
+<!-- ... existing code ... -->
